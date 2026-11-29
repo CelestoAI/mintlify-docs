@@ -63,7 +63,7 @@ See the machine sizes you can use, with their CPU, memory, and disk:
 celesto ci runners list
 ```
 
-The table shows RAM in decimal GB and disk in GiB. With `--json`, the catalog exposes advertised RAM in `ram_gb` and the allocation in `ram_mb` (MiB). Use a size's label in your workflow's `runs-on` line. See [runner sizes](/ci/runner-sizes) to pick the right one.
+The table shows RAM and disk in decimal GB. Large has a 60 GB root disk. With `--json`, the catalog exposes advertised RAM and disk in `ram_gb` and `disk_size_gb`, and their allocations in `ram_mb` and `disk_size_mb` (MiB). Use a size's label in your workflow's `runs-on` line. See [runner sizes](/ci/runner-sizes) to pick the right one.
 
 ## Use the output in scripts and coding agents
 

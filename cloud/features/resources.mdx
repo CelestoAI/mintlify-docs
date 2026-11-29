@@ -47,7 +47,9 @@ Choose a size by ID, such as `micro` or `large`. Each size includes a fixed root
 | Large | 4 vCPU | 16 GB | 60 GB | $0.080/hour |
 | XL | 8 vCPU | 32 GB | 100 GB | $0.160/hour |
 
-RAM uses decimal GB, where 1 GB is one billion bytes. The size catalog returns the advertised amount in `ram_gb` and the allocation in `ram_mb`, rounded up to a whole MiB. A new Large computer has 16 GB of RAM and an allocation of 15,259 MiB. Existing computers keep the RAM allocated when they were created.
+RAM and root disks use decimal GB, where 1 GB is one billion bytes. The size catalog returns the advertised values in `ram_gb` and `root_disk_gb`. It also returns the allocations in `ram_mb` and `root_disk_mb`, rounded up to whole MiB. A new Large computer gets a 60 GB root disk (57,221 MiB).
+
+Existing computers keep the capacity allocated when they were created, including across stop and restart. An existing 60 GiB disk displays as 64.42 GB. The operating system and installed tools use some of the root disk.
 
 The free trial covers machines up to Standard (2 vCPUs, 4 GB RAM). Larger sizes require eligible workspace credit. Some promotions cover specific sizes. See [Celesto pricing](https://celesto.ai/pricing) for trial details or request `GET /v1/billing/sizes` for the current catalog.
 
@@ -85,7 +87,7 @@ const computer = await Computer.create({
 console.log(computer.name);
 console.log(`${computer.vcpus} CPU`);
 console.log(`${(computer.ramMb * 2 ** 20 / 1e9).toFixed(2)} GB RAM`);
-console.log(`${computer.diskSizeMb} MB disk`);
+console.log(`${(computer.diskSizeMb * 2 ** 20 / 1e9).toFixed(2)} GB disk`);
 ```
 
 ```bash CLI

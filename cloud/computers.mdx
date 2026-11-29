@@ -458,7 +458,7 @@ ws.on("open", () => ws.send("echo hello\n"));
 </ResponseField>
 
 <ResponseField name="disk_size_mb" type="integer" required>
-  Disk allocated in MB. TypeScript exposes this as `diskSizeMb`.
+  Allocated disk capacity in MiB. TypeScript exposes this as `diskSizeMb`. For the human-readable capacity in GB, run `celesto computer get COMPUTER_ID`.
 </ResponseField>
 
 <ResponseField name="template_id" type="string" required>
