@@ -19,7 +19,7 @@ Find the row with the vCPU and RAM your job needs, then put its label in `runs-o
 | 4 vCPU, 16 GB RAM | Large | `celesto-large` |
 | 8 vCPU, 32 GB RAM | XL | `celesto-xl` |
 
-Memory is the standard 2 vCPU, 8 GB computer, the same CPU and RAM as GitHub's `ubuntu-latest` in a private repository.
+Runner RAM is advertised in decimal GB. Memory has 2 vCPUs and 8 GB of RAM, which matches the published size of GitHub's `ubuntu-latest` for private repositories.
 
 The $5 trial covers runners up to Standard (2 vCPUs, 4 GB RAM). Larger sizes require eligible workspace credit. If credit is unavailable, the **Celesto runner setup** check reports the credit issue and the job stays queued. See [Troubleshooting](/ci/troubleshooting) if that happens.
 
@@ -48,7 +48,7 @@ jobs:
       - run: npm test
 ```
 
-After you push, open the run in your repository's **Actions** tab. The **Show runner resources** step prints `2` for the vCPUs and a `MemTotal` of about 8 GB, shown in kilobytes. You can remove that step once you've confirmed the size.
+After you push, open the run in your repository's **Actions** tab. The **Show runner resources** step prints `2` for the vCPUs and a `MemTotal` slightly below 8 GB after guest overhead. Linux reports `MemTotal` in KiB. You can remove that step once you've confirmed the size.
 
 For a Python project, keep the same `runs-on` line and replace the Node.js steps with your Python setup and test commands.
 
@@ -90,7 +90,7 @@ Use exactly one Celesto size label per job. A job with two Celesto labels, or an
 
 ## Match your current runner
 
-When you move a workflow, start with a Celesto size that has the same vCPU and RAM as your current runner. Your jobs then get the same CPU and memory, so a failure or slowdown points to a real difference rather than a smaller machine.
+When you move a workflow, start with a Celesto size close to your current runner's published vCPU and RAM. Providers can allocate different amounts of memory for the same advertised size. Check a representative job before moving the rest of the workflow.
 
 | Current runner | vCPU | RAM | Celesto label |
 | --- | ---: | ---: | --- |
@@ -116,7 +116,7 @@ For example, a Blacksmith workflow with a regular test job and a browser end-to-
 
 For another provider, find your runner's vCPU and RAM in its documentation and pick the matching row from [Pick a size by CPU and memory](#pick-a-size-by-cpu-and-memory).
 
-Matching CPU and memory gives a fair starting point, not identical machines. Processor models, disk size, and preinstalled tools can differ, so compare a real run before you move every job. Celesto's CI image has a different set of tools from GitHub's hosted image; check [what is preinstalled](/ci#what-is-preinstalled).
+Processor models, disk size, and preinstalled tools can differ between providers. Check [what is preinstalled](/ci#what-is-preinstalled) on Celesto's CI image.
 
 Celesto Linux runners go up to 8 vCPU and 32 GB. Keep jobs that need more, or that need ARM, Windows, or macOS, on your current provider. The runner is chosen per job, so one workflow can use both.
 

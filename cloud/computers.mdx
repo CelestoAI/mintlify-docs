@@ -215,7 +215,7 @@ import { Computer } from "@celestoai/sdk";
 const computer = await Computer.create({ sizeId: "standard" });
 
 console.log(`${computer.name} has ${computer.vcpus} vCPUs`);
-console.log(`${computer.ramMb} MB RAM`);
+console.log(`${(computer.ramMb * 2 ** 20 / 1e9).toFixed(2)} GB RAM`);
 ```
 
 <ParamField body="sizeId" type="string">
@@ -257,7 +257,7 @@ const templates = await Computer.listTemplates();
 for (const template of templates) {
   console.log(
     `${template.id}: ${template.displayName} ` +
-      `(${template.defaultVcpus} vCPU, ${template.defaultRamMb} MB RAM)`,
+      `(${template.defaultVcpus} vCPU, ${template.defaultRamMb} MiB RAM)`,
   );
 }
 ```
@@ -454,7 +454,7 @@ ws.on("open", () => ws.send("echo hello\n"));
 </ResponseField>
 
 <ResponseField name="ram_mb" type="integer" required>
-  Memory allocated in MB. TypeScript exposes this as `ramMb`.
+  Allocated memory in MiB. TypeScript exposes this as `ramMb`.
 </ResponseField>
 
 <ResponseField name="disk_size_mb" type="integer" required>
