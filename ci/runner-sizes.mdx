@@ -127,6 +127,8 @@ After a job passes on the matching size, you can try a smaller one to lower its 
 <Steps>
   <Step title="Record a baseline">
     Run the job on the matching size three times. Note its duration and whether it passed.
+
+    To see how much of the runner the job used, open it from **Jobs** in the [Celesto dashboard](https://celesto.ai) after it finishes and select the **Metrics** tab. It shows the job's average CPU, peak CPU, and peak memory. If the peak memory is well below the next smaller size's RAM, that size is worth trying.
   </Step>
   <Step title="Try one size down">
     Change the label to the next smaller size in [the size table](#pick-a-size-by-cpu-and-memory) and run the job three more times.
