@@ -360,7 +360,9 @@
     { "source": "/agentor", "destination": "/agentor/home" },
     { "source": "/agentor/guides/deployment", "destination": "/agentor/deploy" },
     { "source": "/celesto-sdk", "destination": "/cloud/overview" },
-    { "source": "/celesto/guides/port-forwarding", "destination": "/celesto/features/port-forwarding" }
+    { "source": "/celesto/guides/port-forwarding", "destination": "/celesto/features/port-forwarding" },
+    { "source": "/agentor/introduction", "destination": "/agentor/home" },
+    { "source": "/celesto-sdk/quickstart-typescript", "destination": "/cloud/quickstart" }
   ],
   "fonts": {
     "heading": {
