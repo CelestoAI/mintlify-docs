@@ -47,6 +47,8 @@ Choose a size by ID, such as `micro` or `large`. Each size includes a fixed root
 | Large | 4 vCPU | 16 GB | 60 GB | $0.080/hour |
 | XL | 8 vCPU | 32 GB | 100 GB | $0.160/hour |
 
+RAM uses decimal GB, where 1 GB is one billion bytes. The size catalog returns the advertised amount in `ram_gb` and the allocation in `ram_mb`, rounded up to a whole MiB. A new Large computer has 16 GB of RAM and an allocation of 15,259 MiB. Existing computers keep the RAM allocated when they were created.
+
 The free trial covers machines up to Standard (2 vCPUs, 4 GB RAM). Larger sizes require eligible workspace credit. Some promotions cover specific sizes. See [Celesto pricing](https://celesto.ai/pricing) for trial details or request `GET /v1/billing/sizes` for the current catalog.
 
 For built-in templates, the default is Micro on the trial and Standard outside it. Choose an explicit size to get the same resources across accounts. Cloud computers reject custom CPU, memory, and disk values.
@@ -82,7 +84,7 @@ const computer = await Computer.create({
 
 console.log(computer.name);
 console.log(`${computer.vcpus} CPU`);
-console.log(`${computer.ramMb} MB memory`);
+console.log(`${(computer.ramMb * 2 ** 20 / 1e9).toFixed(2)} GB RAM`);
 console.log(`${computer.diskSizeMb} MB disk`);
 ```
 
