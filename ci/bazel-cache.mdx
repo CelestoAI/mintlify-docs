@@ -1,0 +1,54 @@
+---
+title: "Bazel remote cache"
+sidebarTitle: "Bazel caching"
+description: "Reuse Bazel build and test results across Celesto CI jobs. Add one line to .bazelrc, with no server, tokens, or secrets to set up."
+---
+
+Bazel can skip a build or test step it already ran with the same inputs. Celesto keeps a shared cache of those results for your repository, so pull requests reuse what your main branch already built.
+
+You turn it on with one line in your `.bazelrc`. You don't need to run your own cache server or add a token.
+
+## Before you start
+
+- Use a Bazel repository that builds on Linux.
+- Install Bazel in your workflow. Bazel isn't [preinstalled](/ci#what-is-preinstalled) on Celesto runners. The example below uses Bazelisk, which downloads the Bazel version your repository asks for.
+
+## Turn on the cache
+
+Add this line to the `.bazelrc` file at the root of your repository:
+
+```text .bazelrc
+try-import /run/celesto/bazel.bazelrc
+```
+
+Celesto writes that file on its CI runners. Everywhere else, such as on your laptop, the file doesn't exist and Bazel ignores the line.
+
+## Add Bazel to a workflow
+
+Run Bazel in your workflow as usual. Save this workflow as `.github/workflows/bazel-build.yml`:
+
+```yaml .github/workflows/bazel-build.yml
+name: Bazel build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: celesto-micro
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes @bazel/bazelisk build //...
+```
+
+Replace `main` with your default branch if it has a different name. Push to the default branch once to fill the cache. Later runs, including pull requests, show remote cache hits in Bazel's output.
+
+## How the cache works
+
+- **Who saves results:** Only jobs on your default branch save results. Pull requests, forks, tags, and other branches read the cache but never add to it. This stops a pull request from changing results that other builds reuse.
+- **Missing results:** Celesto only returns a saved result when every file it produced is still stored. Otherwise Bazel rebuilds that step, and the next default-branch run saves a fresh copy.
+- **Failures:** A cache problem never fails your build. Bazel treats it as a miss and builds the step itself.
+- **Storage:** Bazel results share the same [storage limits and seven-day cleanup](/ci/caching#storage-limits-and-cleanup) as your other caches.
+- **Containers:** The cache covers Bazel commands that run directly on the runner. It doesn't cover Bazel inside job containers or `docker build`.

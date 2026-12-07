@@ -44,6 +44,7 @@
             "pages": [
               "ci/caching",
               "ci/turbo-cache",
+              "ci/bazel-cache",
               "ci/docker-cache"
             ]
           },
