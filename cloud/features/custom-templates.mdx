@@ -86,7 +86,7 @@ You can't use a custom template as a base.
 
 ## Choose the computer size for a custom template
 
-Computers from a template get the base template's size unless you choose one. Pass all three settings together for a [named computer size](/cloud/features/resources#choose-a-named-size). Use `vcpus` for virtual CPU cores, `ram_mb` for memory in MiB, and `disk_size_mb` for disk space in MiB. Read the current values from `GET /v1/billing/sizes`. The example uses Large, with 4 vCPUs and 16 GB of memory provisioned as 15,259 MiB.
+Computers from a template get the base template's size unless you choose one. Pass all three settings together for a [named computer size](/cloud/features/resources#choose-a-named-size). Use `vcpus` for virtual CPU cores, `ram_mb` for memory in MiB, and `disk_size_mb` for disk space in MiB. Read the current values from `GET /v1/billing/sizes`. The example uses Large, with 4 vCPUs, 16 GB of memory (15,259 MiB), and a 60 GB root disk (57,221 MiB).
 
 ```python
 template = Template.create(
@@ -94,7 +94,7 @@ template = Template.create(
     build_script="pip install torch",
     vcpus=4,
     ram_mb=15259,
-    disk_size_mb=61440,
+    disk_size_mb=57221,
 )
 ```
 
@@ -318,7 +318,7 @@ Each `Template` object has these attributes. Call `template.refresh()` to load t
 </ResponseField>
 
 <ResponseField name="disk_size_mb" type="integer">
-  Disk space in MB for each computer made from this template.
+  Configured disk capacity in MiB for computers made from this template.
 </ResponseField>
 
 <ResponseField name="created_at" type="datetime">
