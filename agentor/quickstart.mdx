@@ -158,19 +158,9 @@ curl -X 'POST' \
 }'
 ```
 
-## Deploy to production
-
-Deploy your agent to Celesto AI's serverless platform:
+## Serve in production
 
 <Steps>
-  <Step title="Install the Celesto CLI">
-    The CLI is included with Agentor:
-
-    ```bash  theme={null}
-    celesto --version
-    ```
-  </Step>
-
   <Step title="Create your agent file">
     Save your agent code to a Python file (e.g., `agent.py`):
 
@@ -194,7 +184,7 @@ Deploy your agent to Celesto AI's serverless platform:
     serverless runtime. See [Serve agents as an API](/agentor/deploy).
 
     ```bash  theme={null}
-    python weather_agent.py
+    python agent.py
     ```
 
     ```
