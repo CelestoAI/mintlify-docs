@@ -23,6 +23,17 @@ try-import /run/celesto/bazel.bazelrc
 
 Celesto writes that file on its CI runners. Everywhere else, such as on your laptop, the file doesn't exist and Bazel ignores the line.
 
+The file also tells Bazel to run up to eight steps per CPU at once (`build --jobs=HOST_CPUS*8`). Cache hits mostly wait on the network, so running more steps in parallel makes warm builds finish faster.
+
+To use your own limit, add a `build --jobs` line after the `try-import` line, or pass `--jobs` on the command line:
+
+```text .bazelrc
+try-import /run/celesto/bazel.bazelrc
+build --jobs=16
+```
+
+On Celesto runners, Celesto's value replaces a `common --jobs` line or a `build --jobs` line placed before the `try-import` line.
+
 ## Add Bazel to a workflow
 
 Run Bazel in your workflow as usual. Save this workflow as `.github/workflows/bazel-build.yml`:
