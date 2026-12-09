@@ -82,6 +82,7 @@ Install project dependencies and additional tools in your workflow. Pin versions
 - **Runtime:** A running job can use the full time GitHub allows. GitHub stops a job after its `timeout-minutes`, which defaults to 360 (six hours). A job must start within two hours; if no Celesto computer accepts it by then, its **Celesto runner** check fails, and you can cancel and rerun the job.
 - **Swap:** Each computer starts with 2 GB of swap (disk space Linux uses as extra memory when RAM runs out) at `/swapfile`. To add more, create a second swap file with a different name, as shown below.
 - **Concurrency:** Depends on capacity, workspace limits, and credit. The trial allows 10 retained computers per organization, including stopped and failed computers. Paid workspaces can run 50 machines by default, shared across CI and sandboxes.
+- **Process limits:** Jobs get the same limits as a GitHub-hosted Ubuntu runner, so you don't need `ulimit` steps. Job steps and Docker containers can open 65536 files, and every size can watch at least 129238 files for changes, so tools such as Vitest don't fail with `EMFILE: too many open files`.
 - **Files:** Computers are deleted after each job. Save results as artifacts and reuse dependencies with [caching](/ci/caching).
 - **Access:** Select every repository using Celesto in the GitHub App. See [security and permissions](/ci/security).
 - **Labels:** Use exactly one Celesto size label.
