@@ -33,17 +33,26 @@ Install the Celesto CI App on the repositories you want to use. Connecting it re
 | Repository **Actions: read** | Read workflow-job status and runner assignment. |
 | Repository **Administration: read and write** | Manage repository runners for personal-account installations and clean up older repository runners. |
 | Repository **Checks: read and write** | Publish the **Celesto runner setup** check with progress and recovery instructions. |
-| Repository **Pull requests: read and write** *(optional)* | Submit an approval review as `celesto-ci[bot]` when you turn on PR auto-approval in workspace settings. |
-| Repository **Commit statuses: read** *(optional)* | Also gate PR auto-approval on legacy GitHub commit statuses in addition to Check runs. |
 | Organization **Self-hosted runners: read and write** | Manage organization runners and the Celesto runner group. |
 
-Review the permissions GitHub presents during installation or an update. Existing installations may need to approve added permissions. Missing organization runner permission blocks new organization runners; missing Checks permission prevents setup-check updates in GitHub; missing Pull requests permission only blocks PR auto-approval while runners continue working normally.
+Review the permissions GitHub presents during installation or an update. Existing installations may need to approve added permissions. Missing organization runner permission blocks new organization runners; missing Checks permission prevents setup-check updates in GitHub.
 
 ## Pull request auto-approval
 
-Workspace administrators can enable PR auto-approval for selected repositories per connected GitHub account under **Settings → GitHub for CI** (off by default).
+Celesto can approve your pull requests once their checks pass. Workspace administrators turn this on per connected GitHub account under **Settings → GitHub for CI**. It is off by default. Choose **Selected repositories** to pick repositories one by one, or **All repositories** to cover every connected repository in one click.
 
-When enabled for a repository, Celesto approves a pull request only after every check suite and check run on the latest commit succeeds (plus commit statuses when **Commit statuses: read** is granted), and only when all of the following hold:
+Approvals come from a separate **Celesto GitHub App**, so the Celesto CI App keeps only the permissions runners need. When the app is missing, the settings page shows an **Install Celesto GitHub App** button. Install it on the repositories you want approved and grant these permissions:
+
+| Permission | Why Celesto needs it |
+| --- | --- |
+| Repository **Contents: read and write** | Required by GitHub for an approval that counts toward branch protection rules. |
+| Repository **Pull requests: read and write** | Submit the approval review. |
+| Repository **Checks: read** | Confirm that every check on the latest commit passed. |
+| Repository **Commit statuses: read** | Also check legacy GitHub commit statuses. |
+
+If the app is installed but missing a permission, use **Review permissions on GitHub** on the same settings page to approve it. With **Selected repositories**, the Celesto GitHub App must have access to every repository you select.
+
+When enabled for a repository, Celesto approves a pull request only after every check suite and check run on the latest commit succeeds (plus any commit statuses), and only when all of the following hold:
 
 - The pull request is open and not a draft.
 - The pull request comes from the same repository (fork pull requests are never auto-approved).
