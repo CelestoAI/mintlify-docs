@@ -41,7 +41,7 @@ Review the permissions GitHub presents during installation or an update. Existin
 
 To keep the `celesto-ci` runner App read-only on repository code, opt-in PR auto-approval uses the separate **Celesto** GitHub App. Install it on your GitHub account from **Settings → GitHub for CI** with **Contents: read and write** (required by GitHub for green approvals that count toward branch protection), **Pull requests: read and write**, **Checks: read**, and **Commit statuses: read**.
 
-Workspace administrators can then enable PR auto-approval for selected repositories per connected GitHub account under **Settings → GitHub for CI** (off by default).
+Workspace administrators can then enable PR auto-approval for all repositories or selected repositories per connected GitHub account under **Settings → GitHub for CI** (off by default).
 
 When enabled for a repository, Celesto approves a pull request only after every check suite, check run, and commit status on the latest commit succeeds, and only when all of the following hold:
 
