@@ -12,9 +12,10 @@ Use the workspace connected to your GitHub installation when checking computers 
 | What you see | What to do |
 | --- | --- |
 | Setup is incomplete | Follow the setup check's link, sign in, and connect the installation to a workspace where you are an admin. |
+| Connecting asks you to authorize the Celesto CI GitHub App | Your GitHub authorization is missing or has expired. Select **Authorize on GitHub again** in setup, approve the app on GitHub, and connect the workspace. |
 | Trial has not started | Ask the workspace owner to start the eligible trial in setup, or add prepaid credit. |
 | Retained sandbox limit reached | Follow [Free the trial slot](#free-the-trial-slot) below. |
-| The requested size needs additional credit | Select a runner up to Memory (2 vCPUs, 8 GB RAM) in setup and use the matching `runs-on` label in your workflow (`celesto-micro`, `celesto-small`, `celesto-standard`, or `celesto-memory`). For a larger size, add eligible credit. |
+| The requested size needs additional credit | On a trial, setup marks larger sizes **Needs credit**. In setup, select a runner up to Memory (2 vCPUs, 8 GB RAM) or select **Use Memory**. Then use the matching `runs-on` label in your workflow (`celesto-micro`, `celesto-small`, `celesto-standard`, or `celesto-memory`). For a larger size, add eligible credit. |
 | Promotional credit does not allow this size | Choose an eligible size shown in setup or add paid credit. |
 | Trial expired or credit is too low | Open **Billing options** for the connected workspace and add credit. Deleting a computer does not replenish spent credit or renew the trial. |
 | Payment is pending or failed | Complete checkout or resolve the payment issue in the workspace's billing settings. |
