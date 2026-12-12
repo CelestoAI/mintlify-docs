@@ -50,7 +50,7 @@ You need a Celesto account and an assistant that supports remote MCP connections
     ```
 
     <Check>
-      The assistant calls `cloud_computer_list` and returns computer IDs and states, or an empty list if you have no computers yet. The server exposes ten tools.
+      The assistant calls `cloud_computer_list` and returns computer IDs and states, or an empty list if you have no computers yet.
     </Check>
   </Step>
 </Steps>
@@ -79,7 +79,7 @@ To continue the same work later, ask the assistant to start the saved computer a
 
 ## Available tools
 
-The server provides these ten tools. In tool arguments, `name` accepts a computer ID or display name.
+The server provides these tools for cloud computers. In tool arguments, `name` accepts a computer ID or display name.
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
@@ -95,6 +95,26 @@ The server provides these ten tools. In tool arguments, `name` accepts a compute
 | `cloud_computer_port_unpublish` | `name`, `port` | Removes the public route while the app can keep running inside the computer. |
 
 `idempotency_key` is a creation key that makes retries reuse the same computer. Use a new key for each computer and the same key, size, and template when retrying a creation. Keys must contain 1–255 characters and include a non-space character.
+
+### Check your CI runs
+
+If you run GitHub Actions jobs on [Celesto runners](/ci/runner-sizes), your assistant can also read those jobs. Ask it why a job failed, and it can find the job, open the failed step's log, and explain the error. These tools are read-only.
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `ci_jobs_list` | Optional `status`, `repository`, `workflow`, `query`, `limit`, `page` | Lists your organization's jobs, newest first, with per-status counts. `status` is `all` (default), `failed`, `passed`, `in_progress`, `needs_action`, or `completed`. `limit` accepts 1–50 and defaults to 20. |
+| `ci_job_info` | `job_id` | Shows one job's status, the reason for it, its timing, and its GitHub steps. |
+| `ci_job_log` | `job_id`, optional `step`, `tail`, `grep` | Reads one step's log. Without `step`, it reads the first failed step. `tail` returns the last lines (default 200, at most 2,000); `grep` returns only lines that contain the text, ignoring case. |
+| `ci_summary` | Optional `days` | Summarizes CI activity: totals, pass rate, queue and run times, and health per repository. `days` is `1`, `7` (default), `14`, or `30`. |
+
+For example:
+
+```text
+Use Celesto to find my latest failed CI job, read the failed step's log, and
+tell me why it failed.
+```
+
+`ci_job_log` can read the last 5,000 lines of a step. The result includes a `url` that opens the full log on GitHub.
 
 ## Share a running web app
 
@@ -119,6 +139,7 @@ A **scope** is permission to perform a group of actions. OAuth connections and s
 | `computers:read` | List computers, inspect a computer, and list public ports. |
 | `computers:exec` | Create, start, and stop computers; run commands; publish and unpublish ports. |
 | `computers:admin` | Delete computers. |
+| `ci:read` | List CI jobs, inspect a job, read its logs, and summarize CI activity. |
 
 Each tool checks its own scope. Include each permission your workflow needs, along with the required access in your organization.
 
@@ -135,6 +156,10 @@ Each tool checks its own scope. Include each permission your workflow needs, alo
     A `403` response can mean your connection needs another scope or your organization role does not permit the action. Reconnect with the required permissions.
 
     Creation also requires a size available on your account and an account that can create computers. Follow the tool's message to choose a size or review billing in the Celesto dashboard.
+  </Accordion>
+
+  <Accordion title="CI tools ask you to reconnect">
+    Connections approved before CI access existed lack the `ci:read` permission. The CI tools reply that the connection cannot read CI yet. Reconnect the Celesto MCP server in your assistant and approve CI access when you sign in.
   </Accordion>
 
   <Accordion title="A command times out or its output is cut short">
