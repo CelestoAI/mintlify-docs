@@ -41,6 +41,8 @@ Review the permissions GitHub presents during installation or an update. Existin
 
 To keep the `celesto-ci` runner App read-only on repository code, opt-in PR auto-approval uses the separate **Celesto AI** GitHub App (`celesto-ai`). Install it on your GitHub account from **Settings → GitHub for CI** with **Contents: read and write** (required by GitHub for green approvals that count toward branch protection), **Pull requests: read and write**, **Checks: read**, and **Commit statuses: read**.
 
+You can also install Celesto AI, or change which repositories it can access, from **GitHub Actions → Security** in the Celesto console. Only workspace admins see these controls.
+
 Workspace administrators can then enable PR auto-approval for all repositories or selected repositories per connected GitHub account under **Settings → GitHub for CI** (off by default).
 
 When enabled for a repository, Celesto approves a pull request only after every check suite, check run, and commit status on the latest commit succeeds, and only when all of the following hold:
@@ -51,6 +53,16 @@ When enabled for a repository, Celesto approves a pull request only after every 
 - Celesto has not already approved that commit SHA.
 
 Organization installations use a Celesto runner group restricted to the selected repositories. Keep its access aligned with the App installation. Adding a repository to a runner group alone does not complete Celesto setup for it.
+
+## Check security reports for a pull request
+
+The **GitHub Actions → Security** page lists recent pull requests from your CI history with the security report for each commit. Use it to check a commit before you merge or release it.
+
+1. Enter a full or short commit SHA (7 to 40 characters) and select **Find report**.
+2. Open a pull request to see each finding, with a suggested fix when one is available.
+3. Select **Mark reviewed** on a finding once you have checked it. This needs workspace write access.
+
+Reports appear only after a workspace admin imports one for that commit. A pull request without one is marked **Security · No report**.
 
 ## Review code before giving it credentials
 
