@@ -53,6 +53,7 @@ With default open access, a sandbox can:
 * Access the internet via NAT
 * Be reached from the host via [port forwarding](/celesto/features/port-forwarding)
 * **Not** communicate directly with other sandboxes
+* **Not** start connections to services running on the host, such as a local DNS server or proxy
 
 <Note>
   Use [Network controls](/celesto/features/network-controls) to turn outbound access off or allow specific destinations. QEMU off mode works with the default network on macOS and Linux; restricted IPv4 destinations require explicit TAP networking on Linux.
