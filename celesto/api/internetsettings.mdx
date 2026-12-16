@@ -22,7 +22,7 @@ from celesto import InternetSettings
 </ParamField>
 
 <ParamField path="allowed_domains" type="tuple[str, ...]" default='("*",)'>
-  Domains resolved to IPv4 addresses during sandbox setup. URL entries are reduced to their hostname. Do not combine this field with `mode`.
+  Domains resolved to IPv4 addresses when the sandbox's networking is set up or repaired, and when it starts, resumes, or restores. URL entries are reduced to their hostname. Do not combine this field with `mode`.
 </ParamField>
 
 <ParamField path="allowed_http_methods" type="tuple[str, ...]" default='("*",)'>

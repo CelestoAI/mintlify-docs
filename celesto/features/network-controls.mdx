@@ -16,7 +16,7 @@ An **egress allowlist** is a list of destinations the sandbox can connect to. Al
 
 | Mode | Behavior |
 | --- | --- |
-| `open` | Full outbound internet access. This is the default. |
+| `open` | Full outbound internet access. This is the default. On Linux TAP networks, [services on your machine stay private](#keep-services-on-your-machine-private). |
 | `off` | Blocks sandbox-initiated external TCP, UDP, and DNS traffic. |
 | `restricted` | Allows only the IPv4 addresses or ranges listed in `allowed_cidrs`. |
 
@@ -136,6 +136,38 @@ Only listed destinations can receive new outbound connections, on any port or pr
 
 In off and restricted TAP modes, the sandbox can reply to IPv4 TCP connections initiated by your machine. This keeps applications, SSH, and shared-folder setup usable without allowing new outbound connections.
 
+## Keep services on your machine private
+
+Starting with Celesto 0.1.16, Firecracker sandboxes and QEMU sandboxes using TAP networking on Linux cannot start connections to services running on your machine, such as a local database, DNS server, or proxy. This applies in every mode, including the default `open` mode and `allowed_domains` lists with `"*"`. QEMU's default `slirp` network and bridged networking are unchanged.
+
+Your machine can still reach the sandbox. SSH, `expose_local()`, and other IPv4 TCP connections you start from your machine keep working. Ping and UDP traffic you start from your machine get no reply. Commands and files sent over the direct `vsock` connection are unaffected.
+
+Some images ask your machine for DNS (the service that turns names into addresses) before trying other servers. In `open` mode and with `allowed_domains`, Celesto rejects those queries right away so the sandbox moves on to its next DNS server. Without another reachable DNS server, lookups fail.
+
+### Before you upgrade
+
+If your sandboxes use a DNS server, proxy, or other service on your machine, set up a reachable alternative outside your machine first. Make sure your network policy allows it.
+
+Then check your Linux host:
+
+- The account running Celesto can run `sudo -n nft` without a password prompt. Run `celesto setup` to configure this.
+- For `open` mode and `allowed_domains`, the kernel supports nftables rejection in the `inet` family (`nft_reject_inet`, built in or loaded as a module).
+
+If Celesto cannot install the rules, start, resume, snapshot restore, and snapshots that pause a running sandbox stop before the sandbox runs.
+
+### Apply the rules to running sandboxes
+
+Running sandboxes keep their previous rules after you upgrade to 0.1.16. Celesto applies the new rules when it repairs networking, for example when you open an SSH connection through Celesto or call `expose_local()`. It also applies them before a snapshot pauses a running sandbox, and on every start, resume, and restore.
+
+To apply the rules at a time you choose, save your work and restart the sandbox. Replace `demo` with your sandbox's name:
+
+```bash
+celesto computer stop demo
+celesto computer start demo
+```
+
+Use the updated SDK or CLI for all start, stop, and snapshot operations.
+
 ## Validate before allocating resources
 
 Celesto validates a policy before it prepares images, boots the VM, or reserves host resources. Invalid settings raise `celesto.ValidationError` from public `Celesto` methods, and Pydantic's `ValidationError` from direct `InternetSettings` or `VMConfig` construction:
@@ -166,7 +198,7 @@ Unsupported combinations fail with an explanatory message that names the recover
 - **Shared folders and exposed ports.** Firecracker `off` and `restricted` do not support shared folders or exposed ports; omit `mounts`, `port_forwards`, and `workspace_mounts`. QEMU keeps both available: `slirp` retains configured launch-time `port_forwards` across restart and snapshot restore, and TAP applications use their guest IP or `expose_local()` instead.
 - **SSH command channel.** Firecracker `off` and `restricted` require `comm_channel="vsock"`. SSH cannot reach a sandbox with no outbound path back to your machine.
 - **Bridged networking.** Bridge mode ignores private-network policy; `internet_settings` other than `open` is rejected.
-- **Legacy `allowed_domains`.** Existing callers can still pass `allowed_domains` on Firecracker private networking or QEMU TAP. Celesto resolves each name to IPv4 addresses at setup and allows traffic to those addresses on any port. Do not combine `allowed_domains` with `mode`; HTTP-method restrictions are rejected.
+- **Legacy `allowed_domains`.** Existing callers can still pass `allowed_domains` on Firecracker private networking or QEMU TAP. Celesto resolves each name to IPv4 addresses when it sets up networking or starts the sandbox, and allows traffic to those addresses on any port. Do not combine `allowed_domains` with `mode`; HTTP-method restrictions are rejected.
 
 ## Reach an application inside the sandbox
 
@@ -188,7 +220,7 @@ The policy is saved with the sandbox and stays unchanged across `start`, network
 
 Policy changes apply only to newly created sandboxes. Existing sandboxes keep their prior policy; to change a running sandbox, create a new one with the desired `internet_settings`.
 
-After upgrading Celesto, running sandboxes keep their current network rules until Celesto repairs their networking or they restart. Restart them to apply the updated baseline isolation.
+After upgrading Celesto, running sandboxes keep their current network rules until Celesto refreshes them. See [Apply the rules to running sandboxes](#apply-the-rules-to-running-sandboxes).
 
 ## Snapshots and imported disks
 
@@ -216,7 +248,9 @@ with Celesto(
     vm.run("curl https://api.example.com")
 ```
 
-Celesto resolves each name to IPv4 addresses during setup. It does not verify the hostname on every connection, and changing DNS answers can prevent an allowed service from working. Do not combine `allowed_domains` with `mode`. HTTP-method restrictions are not supported.
+Celesto resolves each name to IPv4 addresses when it sets up or repairs networking, when the sandbox starts, resumes, or restores, and before a snapshot pauses a running sandbox. If no name resolves, the sandbox cannot open new outbound connections. Use `"*"` to allow all external destinations; services on your machine stay private.
+
+Celesto does not verify the hostname on every connection, and changing DNS answers can prevent an allowed service from working. Do not combine `allowed_domains` with `mode`. HTTP-method restrictions are not supported.
 
 ## Related
 
