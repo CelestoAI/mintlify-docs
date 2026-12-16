@@ -138,7 +138,7 @@ In off and restricted TAP modes, the sandbox can reply to IPv4 TCP connections i
 
 ## Keep services on your machine private
 
-On Linux, Firecracker sandboxes and QEMU sandboxes using TAP networking cannot start connections to services running on your machine, such as a local database, DNS server, or proxy. This applies in every mode, including the default `open` mode and `allowed_domains` lists with `"*"`. QEMU's default `slirp` network and bridged networking are unchanged.
+Starting with Celesto 0.1.16, Firecracker sandboxes and QEMU sandboxes using TAP networking on Linux cannot start connections to services running on your machine, such as a local database, DNS server, or proxy. This applies in every mode, including the default `open` mode and `allowed_domains` lists with `"*"`. QEMU's default `slirp` network and bridged networking are unchanged.
 
 Your machine can still reach the sandbox. SSH, `expose_local()`, and other IPv4 TCP connections you start from your machine keep working. Ping and UDP traffic you start from your machine get no reply. Commands and files sent over the direct `vsock` connection are unaffected.
 
@@ -157,7 +157,7 @@ If Celesto cannot install the rules, start, resume, snapshot restore, and snapsh
 
 ### Apply the rules to running sandboxes
 
-Running sandboxes keep their previous rules after you upgrade. Celesto applies the new rules when it repairs networking, for example when you open an SSH connection through Celesto or call `expose_local()`. It also applies them before a snapshot pauses a running sandbox, and on every start, resume, and restore.
+Running sandboxes keep their previous rules after you upgrade to 0.1.16. Celesto applies the new rules when it repairs networking, for example when you open an SSH connection through Celesto or call `expose_local()`. It also applies them before a snapshot pauses a running sandbox, and on every start, resume, and restore.
 
 To apply the rules at a time you choose, save your work and restart the sandbox. Replace `demo` with your sandbox's name:
 
