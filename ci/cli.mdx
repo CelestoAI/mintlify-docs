@@ -90,6 +90,8 @@ By default, the command covers this month so far in UTC. Pick other days with `-
 celesto ci usage --from 2026-11-01 --to 2026-11-30
 ```
 
+The first check of a range can take up to a minute. If the command says Celesto didn't respond, wait a minute and run the same command again. The second try is usually quick.
+
 A runner is billed only while it runs a job, so queue time, startup, cleanup, and spare runners don't appear here. Totals update about every 15 minutes. Costs are estimates before credit is applied, not an invoice. To see your remaining credit, run `celesto billing balance`.
 
 This command needs the same default API key as `celesto billing balance`. Scoped keys can't read CI usage.
