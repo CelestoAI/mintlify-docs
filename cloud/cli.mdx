@@ -109,6 +109,28 @@ celesto computer delete COMPUTER_ID --cloud --json
 
 For cloud creates, read the computer ID from `data.computer_id`. Keep this ID for cleanup. Check the command's exit code and error recovery message before continuing. Interactive SSH has no JSON mode.
 
+## Check your credit and prices
+
+Check how much credit your workspace has left before you start a large batch of CI jobs or computers. If credit runs out, new jobs can wait in the queue and running jobs can stop. These commands only read information. They never buy credit or change settings.
+
+```bash
+celesto billing rates
+celesto billing balance
+celesto billing auto-topup
+```
+
+- **rates** lists the hourly price in USD for each size. Prices are public, so this command works without signing in.
+- **balance** shows your remaining prepaid credit after recorded usage. If the amount shows as `unavailable`, treat it as unknown, not zero.
+- **auto-topup** shows whether automatic credit purchases are on or paused, when they buy credit and how much, and how much they bought this month (UTC). The monthly limit counts automatic purchases only. Manual purchases can take total spending above it.
+
+A balance check reserves no credit. Leave room for jobs that are still running, retries, and other workflows that start at the same time.
+
+For example, 40 Large jobs that each run for 30 minutes cost $1.60 at $0.08 per hour.
+
+`balance` and `auto-topup` need the default key from the [API key page](https://celesto.ai/api-key), saved with `celesto auth login` or set as `CELESTO_API_KEY`. Scoped keys can't read billing. The default key has full access to your organization, so keep it out of pull request jobs. Add credit in [Settings → Billing](https://celesto.ai/settings/billing).
+
+Add `--json` to any billing command for script-readable output. Amounts are decimal strings in USD. The Python and TypeScript SDKs offer the same checks as `Billing.rates()`, `Billing.balance()`, and `Billing.auto_topup()` (`Billing.autoTopup()` in TypeScript).
+
 ## Update or remove your login
 
 Run `celesto auth login` again to replace your saved key, or remove it:
