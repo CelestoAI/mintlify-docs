@@ -76,6 +76,26 @@ celesto billing balance
 
 See [check your credit and prices](/cloud/cli#check-your-credit-and-prices) for automatic top-ups and the key these commands need.
 
+## See what CI cost
+
+See how much billed CI time you used and its estimated cost, split by repository. These are the same CI figures as the dashboard's **Usage** page.
+
+```bash
+celesto ci usage
+```
+
+By default, the command covers this month so far in UTC. Pick other days with `--from` and `--to`. Both days are included, and one range can cover at most 92 days:
+
+```bash
+celesto ci usage --from 2026-11-01 --to 2026-11-30
+```
+
+A runner is billed only while it runs a job, so queue time, startup, cleanup, and spare runners don't appear here. Totals update about every 15 minutes. Costs are estimates before credit is applied, not an invoice. To see your remaining credit, run `celesto billing balance`.
+
+This command needs the same default API key as `celesto billing balance`. Scoped keys can't read CI usage.
+
+Add `--json` to also get daily figures and the runners working on a job right now. Don't add a running runner's cost to the totals, because the totals may already include part of that time.
+
 ## Use the output in scripts and coding agents
 
 Add `--json` to any of these commands to get output that a script or coding agent can read:
