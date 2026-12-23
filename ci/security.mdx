@@ -26,7 +26,7 @@ Each job's kernel has Landlock turned on and `/sys/kernel/security/lsm` readable
 
 ## GitHub App permissions
 
-Install the Celesto CI App on the repositories you want to use. Connecting it requires a Celesto workspace admin and a GitHub account that administers the selected repositories. One installation connects to one Celesto workspace.
+Install the Celesto CI App on the repositories you want to use. To limit access, choose **Only select repositories** during installation and pick each repository. Connecting it requires a Celesto workspace admin and a GitHub account that administers the selected repositories. One installation connects to one Celesto workspace.
 
 | Permission | Why Celesto needs it |
 | --- | --- |
@@ -80,6 +80,7 @@ Keep untrusted code out of privileged `pull_request_target` and `workflow_run` j
 | Files on the job computer | Celesto deletes the computer as soon as the CI job finishes. Export results you need before the job ends. Contact support if cleanup remains blocked. |
 | Dependency caches | Celesto stores these separately so later authorized jobs can reuse them. See [cache expiry and deletion](/ci/caching). |
 | GitHub Actions job logs | Celesto streams job logs back to GitHub and does not store them. Manage log retention and deletion in GitHub. |
+| Diagnostic console output | For troubleshooting, Celesto may keep up to the last 1 MiB of the computer's console output on the host for 24 hours after deleting the computer. This output can include your build output. |
 | Uploaded artifacts | Artifacts go to GitHub. Manage their retention and deletion there. Deleting a Celesto computer does not delete them. |
 | Celesto job and billing records | These are separate from the job computer. Contact support for retention requirements or a deletion request; computer cleanup is not a promise that all service records are erased. |
 
