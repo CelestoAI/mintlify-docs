@@ -35,11 +35,13 @@ celesto ci jobs list --status failed --repo acme/api
 
 ## See job details
 
-Use a job ID from the list to see its status, machine size, branch, and a link to the job on GitHub:
+Use a job ID from the list to see its status, machine size, branch, peak memory, and a link to the job on GitHub:
 
 ```bash
 celesto ci jobs show <job-id>
 ```
+
+Peak memory is the most RAM the job used, shown in decimal GB next to the runner's total. It appears after the job finishes. If it says it's not ready yet, run the command again in a minute. With `--json`, it's under `usage` in MiB.
 
 ## Read job logs
 
