@@ -109,6 +109,15 @@ celesto computer delete COMPUTER_ID --cloud --json
 
 For cloud creates, read the computer ID from `data.computer_id`. Keep this ID for cleanup. Check the command's exit code and error recovery message before continuing. Interactive SSH has no JSON mode.
 
+## Run T3 Code in the cloud
+
+| Command | Purpose |
+|---|---|
+| `celesto t3 hub --env NAME` | Set up a hub that gives every T3 Code chat its own cloud computer, and print a pairing link. |
+| `celesto t3 hub COMPUTER` | Update a hub and print a link for another device. Your chats and settings stay. |
+
+`--env NAME` copies a variable, such as `ANTHROPIC_API_KEY`, from your terminal to every chat, and can be repeated. `--size` sets the size of new chat computers. `--idle-minutes` (default 10) and `--max-running` (default 5) limit what you pay for. See [T3 Code](/cloud/guides/t3-code) for setup, costs, access, and current limits.
+
 ## Check your credit and prices
 
 Check how much credit your workspace has left before you start a large batch of CI jobs or computers. If credit runs out, new jobs can wait in the queue and running jobs can stop. These commands only read information. They never buy credit or change settings.
