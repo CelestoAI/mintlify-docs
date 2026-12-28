@@ -185,7 +185,7 @@ Common failures and fixes:
     `apt` can't find a package with that name. Check the spelling, and look up the Ubuntu 24.04 name at [packages.ubuntu.com](https://packages.ubuntu.com).
   </Accordion>
   <Accordion title="The compressed template is too large">
-    The finished image is larger than 5.3 GB after compression. Install less, or delete downloads and caches at the end of the same script, for example `rm -rf /root/.cache`. Large model files fit better on the computer: download them after it starts.
+    The finished image is larger than 5.3 GB after compression. Install less, or delete source folders and downloaded archives at the end of the same script. Celesto already clears `/tmp`, `/root/.cache`, and the `apt` package lists. Large model files fit better on the computer: download them after it starts.
   </Accordion>
   <Accordion title="The build hit the 30 minute limit">
     The script took longer than 30 minutes. Remove downloads you don't need, or move slow, optional steps out of the template and run them on the computer.
