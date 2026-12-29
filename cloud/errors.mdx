@@ -84,13 +84,44 @@ status, especially HTTP 429:
 | HTTP 401 | Supply a valid API key and retry the rejected request. |
 | HTTP 402 | Follow the message to start the trial, complete payment, or add credit. |
 | `validation_error` (HTTP 422) | Edit the fields named in `validation_errors`, then retry. Submitted values and arbitrary server messages are excluded. |
+| `capacity_unavailable` (HTTP 503) | No host has room for the requested size right now. The SDK already retried for up to 30 seconds. Try again shortly, or choose a different [size](/cloud/features/resources). |
 | HTTP 5xx | Keep the request reference for support. Inspect an uncertain state-changing operation before retrying it. |
 | `cloud_transport_error`, `cloud_invalid_response`, `cloud_operation_timeout` | Follow the operation-specific inspection guidance below. |
+
+## Wait for room on a busy host
+
+Sometimes no host has room for the size you asked for. The Cloud API then
+answers HTTP 503 with the code `capacity_unavailable`. `CloudComputer()` tries
+again on its own for up to 30 seconds, waiting a little longer each time and
+following the server's `Retry-After` header. Every attempt reuses the same
+creation request, so you never get a duplicate computer. If time runs out, you
+get the last `CloudAPIError`, with its `request_id` when available.
+
+```python capacity_retry.py
+from threading import Event
+
+from celesto import CloudComputer
+
+cancel = Event()  # Call cancel.set() from another thread to stop waiting.
+
+with CloudComputer(
+    size_id="micro",
+    capacity_retry_timeout=60,  # Seconds. Use 0 to turn retries off.
+    create_cancel_event=cancel,
+) as computer:
+    print(computer.id)
+```
+
+Retries also stop at `startup_timeout` (120 seconds by default). Cancelling
+raises `CloudOperationError` with code `cloud_create_cancelled`. A request that
+is already in flight can still finish, and a computer it creates still starts.
+The CLI shows the command to run again when `celesto` cannot find room.
 
 ## Handle an uncertain outcome
 
 A timeout or unreadable response can happen after the server accepts a request.
-The SDK does not automatically repeat state-changing requests.
+Apart from the capacity retries above, the SDK does not automatically repeat
+state-changing requests.
 
 - **Create:** inspect your computers in the [dashboard](https://celesto.ai) before
   creating another. `idempotency_key` is a support reference for reconciling that
@@ -163,6 +194,25 @@ try {
 | `CelestoApiError` | `CelestoError` | Any non-2xx HTTP response. Inspect `.status`, `.data`, and `.requestId`. |
 | `CelestoNetworkError` | `CelestoError` | DNS failures, timeouts, or connection errors. Inspect `.cause`. |
 | `CelestoError` | `Error` | Base class. Catch this to handle any SDK error. |
+
+## Wait for room on a busy host
+
+When no host has room for the requested size, the Cloud API answers HTTP 503 with `capacity_unavailable`. `Computer.create()` tries again on its own for up to 30 seconds, waiting a little longer each time and following the `Retry-After` header. Every attempt reuses the same `Idempotency-Key`, so you never get a duplicate computer. If time runs out, it throws the last `CelestoApiError`, with its `requestId` when available.
+
+```ts capacity-retry.ts
+import { Computer } from "@celestoai/sdk";
+
+const controller = new AbortController(); // Call controller.abort() to stop waiting.
+
+const computer = await Computer.create({
+  sizeId: "micro",
+  capacityRetryTimeoutMs: 60_000, // Use 0 to turn retries off.
+  signal: controller.signal,
+});
+console.log(computer.id);
+```
+
+Other errors, including lost responses, stop creation right away. To retry after a lost response yourself, pass an `idempotencyKey` you saved before the first attempt and reuse it with the same options.
 
 <Note>
   Network failures from `fetch()` are wrapped as `CelestoNetworkError`. Catch `CelestoError` to handle both API and network errors with one branch.
