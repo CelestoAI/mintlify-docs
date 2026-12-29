@@ -117,6 +117,7 @@
             "pages": [
               "cloud/mcp-server",
               "cloud/guides/pi-coding-agent",
+              "cloud/guides/t3-code",
               "cloud/openai-agents"
             ]
           },

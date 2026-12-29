@@ -1,0 +1,112 @@
+---
+title: "Run T3 Code chats on Celesto cloud computers"
+sidebarTitle: "T3 Code"
+description: "Give every T3 Code chat its own Celesto cloud computer with celesto t3 hub. Pair once, keep agents working while your laptop is closed, and control costs."
+---
+
+Give every [T3 Code](https://t3.codes) chat its own cloud computer. T3 Code is an app for chatting with coding agents. You pair the app once. After that, each new chat starts a computer with a fresh copy of your repository, and agents keep working when your laptop is closed.
+
+## Before you start
+
+You need:
+
+- The Celesto CLI, installed with `pip install celesto`.
+- A Celesto API key saved with `celesto auth login`. Create the key on the [API key page](https://celesto.ai/api-key).
+- An Anthropic API key. Chats run Claude.
+- The T3 Code app, or a browser.
+
+## Set up the hub
+
+The hub is a small cloud computer that connects your T3 Code app to your chats' computers.
+
+<Steps>
+  <Step title="Start the hub">
+    ```bash
+    celesto auth login
+    export ANTHROPIC_API_KEY=your-anthropic-api-key
+    celesto t3 hub --env ANTHROPIC_API_KEY
+    ```
+
+    This creates the hub and prints a pairing link. `--env` copies a variable from your terminal to the hub and to every chat, so you do not sign in for each one. Repeat `--env` for more variables.
+  </Step>
+
+  <Step title="Pair your device">
+    Open the pairing link in a browser, or add it in the T3 Code app under **Settings → Environments → Add environment**. Each link pairs one device and expires after 10 minutes.
+  </Step>
+
+  <Step title="Start a chat">
+    In T3 Code, add a project from the HTTPS address of a public Git repository, then start a chat. You can also start a chat without a project to get an empty computer.
+
+    <Check>
+      Run `celesto computer list --cloud`. The hub and one computer for your new chat appear in the list.
+    </Check>
+  </Step>
+</Steps>
+
+## What happens to a chat
+
+| When | Its computer |
+| --- | --- |
+| You start a chat | Is created, with the branch you chose from the Git remote. Commits that you have not pushed are not on it. |
+| Nothing runs for 10 minutes | Stops. You can still read, rename, pin, and archive the chat. |
+| You send a message | Wakes with its files. This usually takes seconds, and sometimes a few minutes when Celesto has to move it to another host. Your message waits for it. |
+| Claude asks you a question | Waits up to an hour for your answer, then stops. |
+| You archive the chat | Stops, and is deleted after 24 hours. |
+| You delete the chat | Is deleted with everything on it. |
+
+<Warning>
+  Celesto deletes the disk of a computer that stays stopped for 30 days. Push work you want to keep.
+</Warning>
+
+## Control costs
+
+You pay for the hub all the time, and for each chat's computer while it runs. Run `celesto billing rates` to see prices. These options change what chats cost:
+
+| Option | Effect |
+| --- | --- |
+| `--size SIZE` | Sets the size of new chat computers, such as `standard`. See [resources](/cloud/features/resources) for sizes. |
+| `--idle-minutes N` | Stops an idle chat's computer after `N` minutes. The default is 10. |
+| `--max-running N` | Limits how many chat computers run at once. The default is 5. A new chat then stops the one that was idle for longest. If all are working, T3 Code tells you to wait. |
+
+To change them later, run `celesto t3 hub COMPUTER` with the new options, where `COMPUTER` is the hub's computer ID. Options you leave out stay as they are. A new `--env` value reaches a chat when its computer next wakes.
+
+## Pair another device or update the hub
+
+```bash
+celesto t3 hub COMPUTER
+```
+
+This prints a new pairing link and updates the hub to your installed Celesto version. Apps reconnect after a few seconds, and running chats continue.
+
+## Who can reach the hub
+
+The hub has a public HTTPS address, and a device needs a pairing link to use it. A paired device can run commands on your chats' computers. The hub stores your Celesto API key so that it can create computers, and every chat can read the variables you pass with `--env`.
+
+Keep pairing links private, and review paired devices in T3 Code under **Settings → Sharing & access**.
+
+## Remove the hub
+
+Delete your chats in T3 Code first, because each has its own computer. Then delete the hub:
+
+```bash
+celesto computer delete COMPUTER --cloud
+```
+
+Run `celesto computer list --cloud` to check for computers that are left.
+
+## Current limits
+
+- Chats run Claude only.
+- Repositories must be public. To push from a chat, sign in to your Git host in its terminal.
+- Searching inside chats, scheduled tasks, workflows, moving chats, and importing sessions are not available.
+- The hub and its chats run a fixed T3 Code version, which changes with Celesto releases.
+
+## Automate the setup
+
+Add `--json` for script-readable output:
+
+```bash
+celesto t3 hub --env ANTHROPIC_API_KEY --json
+```
+
+The result includes `data.computer_id`, `data.url`, `data.pairing_url`, and `data.expires_at`. Keep `pairing_url` out of logs, because anyone with it can pair a device.
