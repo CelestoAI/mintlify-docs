@@ -81,6 +81,7 @@ status, especially HTTP 429:
 | `trial_retained_sandbox_limit_reached` (HTTP 429) | The trial allows 10 retained sandboxes per organization, including stopped and failed computers. The response carries the allowed `limit`. Reuse a computer, delete one when you are done, or add prepaid credit before creating more. Waiting does not free a retained slot. |
 | `concurrency_limit_reached` (HTTP 429) | Reuse a running sandbox, or stop one to preserve its files. Delete one only when you intend to remove it. `running_limit` gives the limit when available. |
 | Other HTTP 429 | Inspect the message and dashboard to determine the limit. The status alone does not establish that waiting or retrying will help. |
+| `prepaid_credit_required` (HTTP 402) | Publishing a port needs paid or promotional credit, so the free trial can't publish. Add credit in [Settings → Billing](https://celesto.ai/settings/billing), then publish the port again. |
 | HTTP 401 | Supply a valid API key and retry the rejected request. |
 | HTTP 402 | Follow the message to start the trial, complete payment, or add credit. |
 | `validation_error` (HTTP 422) | Edit the fields named in `validation_errors`, then retry. Submitted values and arbitrary server messages are excluded. |
