@@ -27,6 +27,8 @@ Publish a port when you need to:
 
 Pick any application port that your service listens on inside the computer, from `1024` through `65535`. A computer can have up to four ports published at a time — unpublish one before adding another once you reach the limit. Celesto system ports are reserved for the platform and cannot be published.
 
+Publishing a port needs paid or promotional credit on your workspace. The free trial can't publish ports, and the request fails with HTTP 402 `prepaid_credit_required`. Add credit in [Settings → Billing](https://celesto.ai/settings/billing), then publish again. Ports you already published keep working, and starting a stopped computer restores them.
+
 ## Publish a service
 
 Use a running `coding-agent` computer and substitute its name or ID for `einstein` below. The example serves an empty preview directory, not your workspace.
