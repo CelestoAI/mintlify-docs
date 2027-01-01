@@ -32,6 +32,28 @@ Stop and start to keep the disk, not the running processes. Restart your app aft
 - `/exec` takes a command of up to 10,000 characters and a timeout from 1 to 300 seconds. It returns the result after the command finishes. It does not accept standard input or provide a file upload or download endpoint. To send input interactively, [open a terminal connection](#open-a-terminal-connection).
 - Don't put credentials in command text or print them in command output. Command text can appear in error logs; a command output expiration time is not a log retention guarantee.
 
+## Let Git use your GitHub account
+
+Turn on GitHub access when Git in a computer needs to clone your private repositories or push changes. Access is off for every computer until you turn it on.
+
+<Steps>
+  <Step title="Connect GitHub">
+    In the Celesto dashboard, open **Settings**, then **GitHub for Computers**, and select **Connect GitHub**.
+  </Step>
+  <Step title="Turn on GitHub access">
+    Open the computer's page in the dashboard. In the **GitHub access** section, turn on the switch and confirm with **Turn on access**.
+  </Step>
+  <Step title="Use Git over HTTPS">
+    Clone and push with `https://github.com/...` URLs. Git gets a token for your GitHub account when it needs one.
+  </Step>
+</Steps>
+
+Only the person who created the computer can change this setting. To turn access on, you also need write access in the organization. To call the API directly, send `PUT /v1/computers/{computer_id}/github-access` with `{"enabled": true}` or `{"enabled": false}`.
+
+<Warning>
+  While access is on, anyone who can run code in the computer can read a token for every repository your GitHub account can access. That includes every member of your organization with write access. Turning access off stops new tokens, but a token that was already read keeps working until you disconnect GitHub in **Settings** > **GitHub for Computers**.
+</Warning>
+
 <View title="Python" icon="python">
 
 ## Create a computer
@@ -467,6 +489,10 @@ ws.on("open", () => ws.send("echo hello\n"));
 
 <ResponseField name="template_version" type="string">
   Pinned template version, if one was provided at create time. TypeScript exposes this as `templateVersion`.
+</ResponseField>
+
+<ResponseField name="github_access_enabled" type="boolean">
+  Whether Git in the computer can use its creator's connected GitHub account. See [Let Git use your GitHub account](#let-git-use-your-github-account).
 </ResponseField>
 
 <ResponseField name="connection" type="object">
