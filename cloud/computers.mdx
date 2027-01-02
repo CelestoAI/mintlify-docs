@@ -30,6 +30,8 @@ Stop and start to keep the disk, not the running processes. Restart your app aft
 
 - Scratch includes a shell and basic network tools. Use `coding-agent` when you need Python or Node.js. Don't depend on `systemctl --user` on Scratch; start your application explicitly or use a template that provides the service manager it needs.
 - `/exec` takes a command of up to 10,000 characters and a timeout from 1 to 300 seconds. It returns the result after the command finishes. It does not accept standard input or provide a file upload or download endpoint. To send input interactively, [open a terminal connection](#open-a-terminal-connection).
+- To start a background process such as a server, send its output to a file, for example `nohup npm start >/tmp/app.log 2>&1 &`. If the process keeps the command's output open, `/exec` waits for the full timeout and then returns HTTP `504`. The command may still be running, so check its result before you run it again.
+- If `/exec` returns HTTP `409` saying the computer could not start a shell, the command did not run. Stop and start the computer, then try again.
 - Don't put credentials in command text or print them in command output. Command text can appear in error logs; a command output expiration time is not a log retention guarantee.
 
 ## Let Git use your GitHub account
